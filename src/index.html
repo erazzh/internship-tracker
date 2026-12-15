@@ -64,7 +64,41 @@
     <section class="list-section" aria-label="Applications list">
       <div class="section-header">
         <h2>Applications</h2>
+        <span id="results-count" class="results-count">0 shown</span>
       </div>
+
+      <div class="controls-bar" role="region" aria-label="Search, filter, and sort controls">
+        <div class="control-group control-search">
+          <label for="search-input">Search</label>
+          <input
+            type="search"
+            id="search-input"
+            placeholder="Search by company or role..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="control-group">
+          <label for="filter-status">Filter by Status</label>
+          <select id="filter-status">
+            <option value="All">All Statuses</option>
+            <option value="Applied">Applied</option>
+            <option value="Test / OA">Test / OA</option>
+            <option value="Interview">Interview</option>
+            <option value="Offer">Offer</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="sort-order">Sort By</label>
+          <select id="sort-order">
+            <option value="newest">Newest Added</option>
+            <option value="deadline">Nearest Deadline</option>
+          </select>
+        </div>
+      </div>
+
       <div id="applications-list" class="applications-grid"></div>
     </section>
   </div>

@@ -19,11 +19,18 @@ const STAT_CLASS_MAP = {
 };
 
 let applications = loadApplications();
+let searchQuery = "";
+let statusFilter = "All";
+let sortOrder = "newest";
 
 const form = document.getElementById("application-form");
 const errorEl = document.getElementById("form-error");
 const listEl = document.getElementById("applications-list");
 const statsEl = document.getElementById("stats-bar");
+const resultsCountEl = document.getElementById("results-count");
+const searchInput = document.getElementById("search-input");
+const filterStatusSelect = document.getElementById("filter-status");
+const sortOrderSelect = document.getElementById("sort-order");
 
 function loadApplications() {
   try {
@@ -102,6 +109,40 @@ function deleteApplication(id) {
   renderAll();
 }
 
+function clearFilters() {
+  searchQuery = "";
+  statusFilter = "All";
+  sortOrder = "newest";
+  searchInput.value = "";
+  filterStatusSelect.value = "All";
+  sortOrderSelect.value = "newest";
+  renderApplications();
+}
+
+function getFilteredApplications() {
+  const query = searchQuery.trim().toLowerCase();
+
+  const filtered = applications.filter((app) => {
+    const matchesStatus = statusFilter === "All" || app.status === statusFilter;
+    const matchesQuery =
+      !query ||
+      app.company.toLowerCase().includes(query) ||
+      app.role.toLowerCase().includes(query);
+    return matchesStatus && matchesQuery;
+  });
+
+  if (sortOrder === "deadline") {
+    return [...filtered].sort((a, b) => {
+      if (!a.deadline && !b.deadline) return 0;
+      if (!a.deadline) return 1;
+      if (!b.deadline) return -1;
+      return a.deadline.localeCompare(b.deadline);
+    });
+  }
+
+  return [...filtered].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
 function renderStats() {
   const counts = STAGES.reduce((acc, stage) => {
     acc[stage] = 0;
@@ -133,6 +174,9 @@ function renderStats() {
 }
 
 function renderApplications() {
+  const visibleApps = getFilteredApplications();
+  resultsCountEl.textContent = `${visibleApps.length} of ${applications.length} shown`;
+
   if (applications.length === 0) {
     listEl.innerHTML = `
       <div class="empty-state">
@@ -142,7 +186,19 @@ function renderApplications() {
     return;
   }
 
-  listEl.innerHTML = applications
+  if (visibleApps.length === 0) {
+    listEl.innerHTML = `
+      <div class="empty-state">
+        <p>No applications match your current search or filter.</p>
+        <button type="button" class="btn btn-secondary" data-action="clear-filters">
+          Reset Filters
+        </button>
+      </div>
+    `;
+    return;
+  }
+
+  listEl.innerHTML = visibleApps
     .map((app) => {
       const badgeClass = STATUS_CLASS_MAP[app.status] || "status-applied";
       const deadlineText = app.deadline ? app.deadline : "No deadline set";
@@ -198,10 +254,31 @@ function renderAll() {
 
 form.addEventListener("submit", addApplication);
 
+searchInput.addEventListener("input", (event) => {
+  searchQuery = event.target.value;
+  renderApplications();
+});
+
+filterStatusSelect.addEventListener("change", (event) => {
+  statusFilter = event.target.value;
+  renderApplications();
+});
+
+sortOrderSelect.addEventListener("change", (event) => {
+  sortOrder = event.target.value;
+  renderApplications();
+});
+
 listEl.addEventListener("click", (event) => {
   const deleteBtn = event.target.closest('button[data-action="delete"]');
   if (deleteBtn) {
     deleteApplication(deleteBtn.dataset.id);
+    return;
+  }
+
+  const resetBtn = event.target.closest('button[data-action="clear-filters"]');
+  if (resetBtn) {
+    clearFilters();
   }
 });
 
