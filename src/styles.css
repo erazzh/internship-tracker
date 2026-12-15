@@ -36,7 +36,7 @@ body {
   justify-content: space-between;
   align-items: flex-start;
   gap: 16px;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .app-header h1 {
@@ -60,6 +60,42 @@ body {
   font-weight: 600;
   white-space: nowrap;
 }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+.stat-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.stat-applied .stat-value { color: #60a5fa; }
+.stat-test .stat-value { color: #fbbf24; }
+.stat-interview .stat-value { color: #c084fc; }
+.stat-offer .stat-value { color: #4ade80; }
+.stat-rejected .stat-value { color: #f87171; }
 
 .card {
   background: var(--surface);
@@ -228,11 +264,18 @@ select:focus {
 
 .app-card-footer {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   align-items: center;
+  gap: 10px;
   margin-top: auto;
-  padding-top: 8px;
+  padding-top: 10px;
   border-top: 1px solid var(--border);
+}
+
+.status-select {
+  padding: 6px 10px;
+  font-size: 0.82rem;
+  flex: 1;
 }
 
 .empty-state {
